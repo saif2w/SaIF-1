@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ONE FILE • GOD MODE</title>
+
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Cairo',sans-serif}
+html,body{background:#000;color:#fff;overflow-x:hidden}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;width:100%;
+  display:flex;gap:20px;justify-content:center;
+  background:rgba(0,0,0,.6);backdrop-filter:blur(10px);
+  padding:14px;z-index:999
+}
+nav a{color:#0ff;text-decoration:none;font-weight:700}
+nav a:hover{color:#f0f}
+
+/* SECTIONS */
+section{min-height:100vh;padding:120px 10%;display:flex;flex-direction:column;justify-content:center}
+h1{font-size:3.2rem;color:#0ff;margin-bottom:14px;text-shadow:0 0 30px #0ff}
+p{opacity:.85;max-width:700px}
+
+/* CARDS */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px;margin-top:30px}
+.card{
+  background:rgba(255,255,255,.06);border:1px solid rgba(0,255,255,.25);
+  border-radius:18px;padding:32px;transition:.35s
+}
+.card:hover{transform:translateY(-10px) scale(1.04);box-shadow:0 0 40px #0ff}
+
+/* HERO */
+#hero{background:radial-gradient(circle at top,#001,#000);text-align:center}
+#hero h1{font-size:4rem}
+
+/* GAME */
+canvas.game{border:2px solid #0ff;border-radius:10px;margin-top:16px}
+
+/* CITY 3D */
+#cityWrap{position:relative;height:70vh;border-radius:18px;overflow:hidden;border:1px solid #0ff}
+
+/* FOOTER */
+footer{text-align:center;padding:26px;color:#777}
+
+/* MEDIA QUERIES */
+@media(max-width:768px){
+  #hero h1{font-size:2.6rem}
+}
+@media(max-width:600px){
+  nav{flex-wrap: wrap;gap:12px;padding:10px}
+  nav a{font-size:14px}
+  section{padding:100px 6%}
+  h1{font-size:2rem}
+  #hero h1{font-size:2.4rem}
+  p{font-size:14px}
+  .card{padding:24px}
+  #cityWrap{height:55vh}
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+  <a href="#hero">الرئيسية</a>
+  <a href="#company">الشركة</a>
+  <a href="#profile">الشخصي</a>
+  <a href="#game">اللعبة</a>
+  <a href="#city">المدينة</a>
+</nav>
+
+<section id="hero">
+  <h1>saif yasser       </h1>
+  <p>ملف واحد | تجربة كاملة | قوة حقيقية</p>
+</section>
+
+<section id="company">
+  <h1>🏢 الشركة</h1>
+  <div class="cards">
+    <div class="card">⚡ تطوير ويب احترافي</div>
+    <div class="card">🎮 ألعاب ويب</div>
+    <div class="card">🌌 عوالم 3D</div>
+  </div>
+</section>
+
+<section id="profile">
+  <h1>👤 الشخصي</h1>
+  <p>مبرمج ومصمم تجارب ويب قوية—أبني مواقع غير تقليدية بأداء عالي.</p>
+</section>
+
+<section id="game">
+  <h1>🎮 لعبة سريعة</h1>
+  <p>حرّك المربع بالأسهم ⬆⬇⬅➡</p>
+  <canvas class="game" id="g"></canvas>
+</section>
+
+<section id="city">
+  <h1>🌆 مدينة 3D</h1>
+  <div id="cityWrap"></div>
+</section>
+
+<footer>© 2025 • ONE FILE POWER</footer>
+
+<!-- Three.js -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+
+<script>
+// ====== GAME ======
+const gc=document.getElementById('g');
+const gctx=gc.getContext('2d');
+const size = window.innerWidth < 600 ? 260 : 320;
+gc.width = gc.height = size;
+let px=gc.width/2, py=gc.height/2;
+addEventListener('keydown', e=>{
+  if(e.key==='ArrowUp') py-=10;
+  if(e.key==='ArrowDown') py+=10;
+  if(e.key==='ArrowLeft') px-=10;
+  if(e.key==='ArrowRight') px+=10;
+});
+(function loop(){
+  gctx.clearRect(0,0,gc.width,gc.height);
+  gctx.fillStyle='#0ff';
+  gctx.fillRect(px,py,20,20);
+  requestAnimationFrame(loop);
+})();
+
+// ====== CITY 3D ======
+const wrap=document.getElementById('cityWrap');
+const scene=new THREE.Scene();
+scene.fog=new THREE.Fog(0x000000,10,60);
+const cam=new THREE.PerspectiveCamera(70,wrap.clientWidth/wrap.clientHeight,.1,1000);
+cam.position.set(0,8,18);
+
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(wrap.clientWidth,wrap.clientHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.5));
+wrap.appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0x00ffff,.6));
+const light=new THREE.PointLight(0xff00ff,1.6,80);
+light.position.set(10,20,10);
+scene.add(light);
+
+const city=new THREE.Group();
+scene.add(city);
+
+const buildings = window.innerWidth < 600 ? 120 : 250;
+for(let i=0;i<buildings;i++){
+  const h=Math.random()*6+1;
+  const b=new THREE.Mesh(
+    new THREE.BoxGeometry(1,h,1),
+    new THREE.MeshStandardMaterial({color:0x00ffff})
+  );
+  b.position.set((Math.random()-.5)*40,h/2,(Math.random()-.5)*40);
+  city.add(b);
+}
+
+(function animate(){
+  requestAnimationFrame(animate);
+  city.rotation.y+=0.0015;
+  cam.position.z=18+Math.sin(Date.now()*0.001)*2;
+  renderer.render(scene,cam);
+})();
+
+addEventListener('resize',()=>{
+  const w=wrap.clientWidth,h=wrap.clientHeight;
+  cam.aspect=w/h; cam.updateProjectionMatrix();
+  renderer.setSize(w,h);
+
+  // تحديث لعبة
+  const newSize = window.innerWidth < 600 ? 260 : 320;
+  gc.width = gc.height = newSize;
+});
+</script>
+
+</body>
+</html>
